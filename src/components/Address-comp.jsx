@@ -1,42 +1,51 @@
-import React from "react";
-import { Trash2, Pencil } from "lucide-react";
-
-const inter = { fontFamily: "'Inter', sans-serif" };
+import { MapPin, Home, CheckCircle2 } from "lucide-react";
 
 export const AddressComponent = ({ address }) => {
   const addressCard = ({ street, postalCode, city, country }, key) => (
     <div
       key={key}
-      className="min-w-[220px] bg-white p-4 rounded-lg border border-black/10 flex flex-col justify-between gap-3"
+      className="min-w-[260px] max-w-sm bg-neutral-900/90 p-5 rounded-2xl border border-white/10 hover:border-amber-400/40 transition-all flex flex-col justify-between gap-4 shadow-md"
     >
       <div>
-        <span className="inline-block text-xs bg-amber-400 rounded px-2 py-0.5 mb-2" style={inter}>
-          Default Address
-        </span>
-        <p className="font-medium" style={inter}>
-          {street}
+        <div className="flex items-center justify-between mb-3">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400/10 text-amber-400 border border-amber-400/20 rounded-lg px-2.5 py-1">
+            <CheckCircle2 size={12} />
+            Dirección Registrada
+          </span>
+          <Home size={16} className="text-neutral-500" />
+        </div>
+
+        <p className="font-bold text-white text-base font-heading flex items-start gap-2">
+          <MapPin size={16} className="text-amber-400 shrink-0 mt-1" />
+          <span>{street || "Sin calle especificada"}</span>
         </p>
-        <span className="text-black/60 text-sm" style={inter}>
-          {postalCode}, {city}, {country}
+
+        <span className="text-neutral-400 text-xs mt-1.5 block pl-6">
+          {postalCode ? `CP ${postalCode}, ` : ""}{city || ""}{country ? `, ${country}` : ""}
         </span>
       </div>
-      <div className="flex gap-2 self-end">
-        <button className="w-8 h-8 flex items-center justify-center rounded-md bg-black/5">
-          <Trash2 size={14} />
-        </button>
-        <button className="w-8 h-8 flex items-center justify-center rounded-md bg-black/5">
-          <Pencil size={14} />
-        </button>
+
+      <div className="text-[11px] text-neutral-500 pt-2 border-t border-white/5 pl-6">
+        <span>Dirección de entrega y facturación</span>
       </div>
     </div>
   );
 
   const listOfAddress = () => {
-    if (Array.isArray(address)) {
+    if (Array.isArray(address) && address.length > 0) {
       return address.map((item, i) => addressCard(item, i));
     }
-    return <p style={inter}>Sin direcciones disponibles</p>;
+    return (
+      <p className="text-xs text-neutral-500 italic">
+        No tienes direcciones registradas aún.
+      </p>
+    );
   };
 
-  return <div className="flex flex-row flex-nowrap gap-4 overflow-auto">{listOfAddress()}</div>;
+  return (
+    <div className="flex flex-row flex-wrap gap-4 overflow-x-auto pb-2">
+      {listOfAddress()}
+    </div>
+  );
 };
+
