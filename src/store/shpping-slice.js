@@ -8,17 +8,31 @@ const initialState = {
 
 const shoppingSlice = createSlice({
   name: "shopping",
+
   initialState,
+
   reducers: {
     landingProducts(state, action) {
-      state.products = action.payload.products;
-      state.categories = action.payload.categories;
+      const data = action.payload || {};
+
+      state.products = Array.isArray(data.products)
+        ? data.products
+        : [];
+
+      state.categories = Array.isArray(data.categories)
+        ? data.categories
+        : [];
     },
+
     productDetails(state, action) {
-      state.currentProduct = action.payload;
+      state.currentProduct = action.payload || false;
     },
   },
 });
 
-export const { landingProducts, productDetails } = shoppingSlice.actions;
+export const {
+  landingProducts,
+  productDetails,
+} = shoppingSlice.actions;
+
 export default shoppingSlice.reducer;

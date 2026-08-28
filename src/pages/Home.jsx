@@ -1,409 +1,534 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  Menu,
-  X,
   ArrowUpRight,
   ShieldCheck,
   BadgeCheck,
   Wrench,
   Gauge,
+  Sparkles,
+  CheckCircle2,
+  Car,
+  ChevronRight,
+  PhoneCall,
+  MapPin,
+  Clock,
+  Shield,
+  Award
 } from "lucide-react";
 
-const BG_IMAGE =
-  "https://img.magnific.com/vector-gratis/fondo-brillo-negro-realista_23-2150060296.jpg?semt=ais_hybrid&w=740&q=80";
-const PRODUCT_IMAGE =
-  "https://www.freeiconspng.com/uploads/red-sports-car-png-1.png";
-const PANEL1_DECORATION =
-  "https://marketing4ecommerce.co/wp-content/uploads/2021/05/VendeTuNave.jpg";
+const HERO_CAR_IMAGE =
+  "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=85"; // High-end Porsche Taycan / Sports luxury vehicle
 
-const NAV_LINKS = [
-  { label: "Vehículos", to: "/vehicles" },
-  { label: "Beneficios", href: "#beneficios" },
-  { label: "Mi cuenta", to: "/login" },
-];
+const CAR_SHOWCASE_1 =
+  "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80"; // Porsche 911
+const CAR_SHOWCASE_2 =
+  "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=600&q=80"; // BMW M Series
+const CAR_SHOWCASE_3 =
+  "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=600&q=80"; // Mercedes AMG
+const CAR_SHOWCASE_4 =
+  "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=600&q=80"; // Luxury SUV
 
-const CAROUSEL_CARDS = [
+const BENEFITS_LIST = [
   {
     icon: ShieldCheck,
-    bg: "bg-neutral-900",
-    text: "Garantía mecánica de 12 meses en cada vehículo.",
+    title: "Garantía Integral 12 Meses",
+    desc: "Cobertura mecánica, eléctrica y de transmisión incluida en cada vehículo entregado sin costo adicional.",
+    tag: "Protección Total"
   },
   {
     icon: BadgeCheck,
-    bg: "bg-emerald-800",
-    text: "Peritaje certificado de 150 puntos antes de la entrega.",
+    title: "Peritaje de 150 Puntos",
+    desc: "Diagnóstico computarizado exhaustivo de motor, chasis, suspensión, frenos e interiores.",
+    tag: "Certificado"
   },
   {
     icon: Wrench,
-    bg: "bg-cyan-800",
-    text: "Primer mantenimiento incluido en nuestros talleres.",
+    title: "Primer Mantenimiento Gratis",
+    desc: "Cambio de fluidos, filtros y revisión preventiva general en nuestra red de talleres especializados.",
+    tag: "Post-Venta VIP"
   },
   {
     icon: Gauge,
-    bg: "bg-amber-700",
-    text: "Historial de kilometraje verificado y sin reportes.",
+    title: "Kilometraje 100% Verificado",
+    desc: "Historial de mantenimientos oficial en concesionario y verificación legal libre de embargos.",
+    tag: "Transparencia"
   },
 ];
 
-const CAROUSEL_INTERVAL = 5000;
+const CATEGORIES_SHOWCASE = [
+  {
+    name: "Deportivos & Coupé",
+    image: CAR_SHOWCASE_1,
+    desc: "Rendimiento extremo y adrenalina pura",
+    count: "Disponibilidad Inmediata"
+  },
+  {
+    name: "SUVs de Lujo",
+    image: CAR_SHOWCASE_4,
+    desc: "Confort supremo y tracción todoterreno",
+    count: "Familiares & Ejecutivos"
+  },
+  {
+    name: "Sedán Premium",
+    image: CAR_SHOWCASE_2,
+    desc: "Sofisticación, tecnología y confort de marcha",
+    count: "Gama Alta"
+  },
+  {
+    name: "Híbridos & Eléctricos",
+    image: CAR_SHOWCASE_3,
+    desc: "El futuro de la movilidad sostenible con máxima potencia",
+    count: "Eco-Performance"
+  }
+];
 
-const dmSans = { fontFamily: "'DM Sans', sans-serif" };
-const inter = { fontFamily: "'Inter', sans-serif" };
-
-// Shared focus treatment so keyboard users can always see where they are.
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm";
-const focusRingDark =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-sm";
-
-const Word = ({ children, delay, dim, className = "" }) => (
-  <span className={`inline-block overflow-hidden align-bottom ${className}`}>
-    <span
-      className={`inline-block animate-word-reveal ${delay} ${
-        dim ? "text-white/50" : "text-white"
-      }`}
-    >
-      {children}
-    </span>
-  </span>
-);
+const STATS_DATA = [
+  { value: "+1,200", label: "Vehículos Entregados", sub: "A nivel nacional con satisfacción garantizada" },
+  { value: "150", label: "Puntos de Peritaje", sub: "Inspección rigurosa antes de cada entrega" },
+  { value: "100%", label: "Historial Limpio", sub: "Sin siniestros ocultos ni pendientes legales" },
+  { value: "4.9 ★", label: "Calificación de Clientes", sub: "Basado en más de 850 reseñas verificadas" }
+];
 
 const Home = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCard, setActiveCard] = useState(0);
-  const [carouselPaused, setCarouselPaused] = useState(false);
-  const menuButtonRef = useRef(null);
-  const wasMenuOpen = useRef(false);
+  const [activeBenefit, setActiveBenefit] = useState(0);
 
-  // Autoplay pauses on hover/focus so the copy stays readable.
+  // Auto rotate benefits showcase
   useEffect(() => {
-    if (carouselPaused) return;
-    const interval = setInterval(() => {
-      setActiveCard((prev) => (prev + 1) % CAROUSEL_CARDS.length);
-    }, CAROUSEL_INTERVAL);
-    return () => clearInterval(interval);
-  }, [carouselPaused]);
-
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  // Send focus back to the toggle once the overlay closes.
-  useEffect(() => {
-    if (menuOpen) {
-      wasMenuOpen.current = true;
-      return;
-    }
-    if (wasMenuOpen.current) {
-      wasMenuOpen.current = false;
-      menuButtonRef.current?.focus();
-    }
-  }, [menuOpen]);
-
-  // Escape closes the overlay and the page behind it stops scrolling while open.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") closeMenu();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [menuOpen, closeMenu]);
-
-  const renderNavLink = (link, className, onClick) =>
-    link.to ? (
-      <Link key={link.label} to={link.to} className={className} onClick={onClick}>
-        {link.label}
-      </Link>
-    ) : (
-      <a key={link.label} href={link.href} className={className} onClick={onClick}>
-        {link.label}
-      </a>
-    );
+    const timer = setInterval(() => {
+      setActiveBenefit((prev) => (prev + 1) % BENEFITS_LIST.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-neutral-950">
-      {/* Background image + scrim: the scrim keeps the white copy legible
-          whatever the photo behind it is doing. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${BG_IMAGE})` }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70"
-      />
+    <div className="min-h-screen bg-[#0A0A0A] text-[#EDEDED] flex flex-col selection:bg-amber-400 selection:text-black">
+      
+      {/* -------------------- HERO SECTION -------------------- */}
+      <section className="relative min-h-[90vh] lg:min-h-[95vh] flex items-center overflow-hidden pt-12 pb-16 sm:py-20 lg:py-24 border-b border-white/10">
+        {/* Ambient Backlight Glows */}
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] sm:w-[900px] h-[450px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute top-10 right-10 w-96 h-96 bg-neutral-800/20 rounded-full blur-[120px] pointer-events-none" />
 
-      <a
-        href="#contenido"
-        className={`sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:text-black focus:px-4 focus:py-2 ${focusRingDark}`}
-        style={inter}
-      >
-        Saltar al contenido
-      </a>
+        {/* Subtle grid background pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      {/* Navbar */}
-      <header className="animate-fade-in relative z-20">
-        <nav
-          aria-label="Principal"
-          className="flex items-center justify-between px-5 sm:px-8 lg:px-10 py-4 lg:py-5"
-        >
-          <Link
-            to="/"
-            className={`animate-slide-left delay-200 text-white text-[26px] sm:text-[30px] ${focusRing}`}
-            style={{ ...dmSans, fontWeight: 500, letterSpacing: "-0.05em" }}
-          >
-            AutosEnfasis-I
-          </Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 w-full relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            
+            {/* Left Hero Content */}
+            <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6 sm:space-y-8 animate-fade-up">
+              
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-amber-400/30 text-amber-400 text-xs sm:text-sm font-semibold tracking-wide shadow-[0_0_20px_rgba(245,158,11,0.15)]">
+                <Sparkles size={14} className="animate-spin-slow" />
+                <span>EXPERIENCIA AUTOMOTRIZ DE ÉLITE</span>
+              </div>
 
-          <div
-            className="animate-fade-in delay-400 hidden lg:flex items-center gap-10 text-white/90 text-lg"
-            style={{ ...dmSans, fontWeight: 500 }}
-          >
-            {NAV_LINKS.map((link) =>
-              renderNavLink(link, `hover:text-white transition-colors ${focusRing}`)
-            )}
-          </div>
+              {/* Main Headline */}
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white font-heading leading-[1.05]">
+                Potencia, Elegancia &amp;{" "}
+                <span className="gold-gradient-text block mt-1">
+                  Distinción Real
+                </span>
+              </h1>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className={`lg:hidden text-white p-2 -mr-2 ${focusRing}`}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </nav>
-      </header>
+              {/* Subtitle */}
+              <p className="text-base sm:text-lg lg:text-xl text-neutral-300 max-w-2xl font-light leading-relaxed">
+                Descubre nuestra colección exclusiva de vehículos premium certificados.
+                Cada automóvil cuenta con peritaje de 150 puntos, historial legal transparente y garantía mecánica de 12 meses.
+              </p>
 
-      {/* Mobile overlay menu */}
-      {menuOpen && (
-        <div
-          id="mobile-menu"
-          className="fixed inset-0 bg-black/95 z-40 flex flex-col items-center justify-center gap-8"
-        >
-          <button
-            type="button"
-            aria-label="Cerrar menú"
-            className={`absolute top-4 right-5 text-white p-2 ${focusRing}`}
-            onClick={closeMenu}
-          >
-            <X size={28} />
-          </button>
-          <nav
-            aria-label="Menú móvil"
-            className="flex flex-col items-center gap-8"
-            style={dmSans}
-          >
-            {NAV_LINKS.map((link) =>
-              renderNavLink(link, `text-2xl text-white ${focusRing}`, closeMenu)
-            )}
-          </nav>
-        </div>
-      )}
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto pt-2">
+                <Link
+                  to="/vehicles"
+                  className="px-8 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-[0_4px_25px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_35px_rgba(245,158,11,0.5)] transition-all duration-300 transform hover:-translate-y-0.5"
+                >
+                  <Car size={20} />
+                  <span>Explorar Catálogo</span>
+                  <ArrowUpRight size={20} />
+                </Link>
 
-      {/* Hero content */}
-      <main id="contenido" className="flex-1 flex flex-col relative z-20">
-        <section className="flex-1 flex flex-col justify-center px-5 sm:px-8 lg:px-10 py-10">
-          <h1
-            className="text-[clamp(2.75rem,10vw,9.5rem)] leading-[0.92]"
-            style={{ ...dmSans, fontWeight: 400, letterSpacing: "-0.05em" }}
-          >
-            <span className="block">
-              <Word delay="delay-300">Adquiere</Word>{" "}
-              <Word delay="delay-400">tu</Word>{" "}
-              <Word delay="delay-500" dim>
-                vehículo
-              </Word>
-            </span>
-            <span className="block">
-              <Word delay="delay-600" dim>
-                de
-              </Word>{" "}
-              <Word delay="delay-800">confianza</Word>
-            </span>
-          </h1>
+                <a
+                  href="#beneficios"
+                  className="px-8 py-4 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 text-white font-semibold text-base sm:text-lg border border-white/15 hover:border-amber-400/40 flex items-center justify-center gap-2 transition-all duration-300"
+                >
+                  <ShieldCheck size={20} className="text-amber-400" />
+                  <span>Nuestra Garantía</span>
+                </a>
+              </div>
 
-          <p
-            className="animate-fade-up delay-600 mt-6 max-w-[46ch] text-white/70 text-base sm:text-lg lg:text-xl"
-            style={{ ...inter, lineHeight: 1.5, letterSpacing: "-0.01em" }}
-          >
-            Vehículos certificados, con historial verificado y garantía incluida.
-            Encuentra el que se ajusta a tu presupuesto.
-          </p>
+              {/* Key Trust Signals */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10 w-full text-xs sm:text-sm text-neutral-400">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                  <span>Peritaje 150 Pts</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-amber-400 shrink-0" />
+                  <span>Garantía 12 Meses</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                  <span>Entrega Inmediata</span>
+                </div>
+              </div>
 
-          <div className="animate-fade-up delay-800 mt-10 lg:mt-14 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6">
-            <Link
-              to="/vehicles"
-              className={`bg-white text-black hover:bg-white/90 transition-colors rounded-md w-full sm:w-auto sm:min-w-[260px] px-8 h-14 lg:h-16 flex items-center justify-center gap-2 text-lg lg:text-xl ${focusRing}`}
-              style={{ ...inter, fontWeight: 500, letterSpacing: "-0.03em" }}
-            >
-              Ver vehículos
-              <ArrowUpRight size={22} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/login"
-              className={`border border-white/30 text-white hover:bg-white/10 transition-colors rounded-md w-full sm:w-auto sm:min-w-[200px] px-8 h-14 lg:h-16 flex items-center justify-center text-lg lg:text-xl ${focusRing}`}
-              style={{ ...inter, fontWeight: 500, letterSpacing: "-0.03em" }}
-            >
-              Crear cuenta
-            </Link>
-          </div>
-        </section>
+            </div>
 
-        {/* Mobile/tablet product image */}
-        <div className="lg:hidden relative z-10 px-5 -mb-8">
-          <img
-            src={PRODUCT_IMAGE}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            className="animate-scale-in delay-800 w-full max-w-[560px] object-contain mx-auto drop-shadow-2xl"
-          />
-        </div>
-
-        {/* Bottom 3-panel grid */}
-        <section
-          id="beneficios"
-          aria-label="Beneficios"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_1.2fr_2fr] relative z-10"
-        >
-          {/* Panel 1 — call to action */}
-          <article className="animate-fade-up delay-900 bg-[#ECEDEC] text-black relative overflow-hidden p-8 sm:p-10 lg:p-12 min-h-[280px] flex flex-col justify-between">
-            <img
-              src={PANEL1_DECORATION}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              className="absolute right-0 inset-y-0 w-1/2 object-cover opacity-25 pointer-events-none [mask-image:linear-gradient(to_right,transparent,black_60%)]"
-            />
-            <p
-              className="relative max-w-[22ch] text-2xl sm:text-[28px] lg:text-[35px] leading-[1.1]"
-              style={{ ...dmSans, fontWeight: 400, letterSpacing: "-0.05em" }}
-            >
-              ¡Realiza el proceso de contratación hoy!
-            </p>
-            <Link
-              to="/vehicles"
-              className={`relative inline-flex items-center gap-1 underline underline-offset-4 text-base lg:text-lg mt-6 w-fit hover:text-black/70 transition-colors ${focusRingDark}`}
-              style={{ ...inter, letterSpacing: "-0.03em" }}
-            >
-              Cotiza tu vehículo
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
-          </article>
-
-          {/* Panel 2 — benefits carousel */}
-          <article
-            className="animate-fade-up delay-1000 bg-[#FEFDF9] text-black p-8 sm:p-10 lg:p-12 min-h-[280px] flex flex-col justify-between"
-            onMouseEnter={() => setCarouselPaused(true)}
-            onMouseLeave={() => setCarouselPaused(false)}
-            onFocus={() => setCarouselPaused(true)}
-            onBlur={() => setCarouselPaused(false)}
-          >
-            <div className="relative flex-1" aria-live="polite">
-              {CAROUSEL_CARDS.map((card, i) => {
-                const Icon = card.icon;
-                const isActive = i === activeCard;
-                return (
-                  <div
-                    key={card.text}
-                    aria-hidden={!isActive}
-                    className={`flex items-center gap-4 transition-all duration-700 ${
-                      isActive
-                        ? "opacity-100 translate-y-0"
-                        : "opacity-0 translate-y-4 absolute inset-0 pointer-events-none"
-                    }`}
-                  >
-                    <div
-                      className={`shrink-0 rounded-full ${card.bg} text-white flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12`}
-                    >
-                      <Icon size={20} aria-hidden="true" />
+            {/* Right Hero Visual Card */}
+            <div className="lg:col-span-5 relative animate-fade-in delay-200">
+              <div className="relative rounded-3xl p-1 bg-gradient-to-b from-amber-400/40 via-white/10 to-transparent shadow-2xl">
+                <div className="relative rounded-[22px] overflow-hidden bg-neutral-950 border border-white/10 aspect-[4/3] sm:aspect-[16/11]">
+                  <img
+                    src={HERO_CAR_IMAGE}
+                    alt="Vehículo de Lujo Concesionario"
+                    className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                  
+                  {/* Floating Price/Feature Tag */}
+                  <div className="absolute bottom-4 inset-x-4 p-4 rounded-xl bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-amber-400 uppercase tracking-widest font-semibold block">
+                        Modelo Destacado
+                      </span>
+                      <span className="text-white font-bold text-base sm:text-lg font-heading">
+                        Superdeportivos &amp; Gran Turismo
+                      </span>
                     </div>
-                    <p
-                      className="text-black/80 text-sm sm:text-base lg:text-lg"
-                      style={{ ...inter, lineHeight: 1.35, letterSpacing: "-0.02em" }}
+                    <Link
+                      to="/vehicles"
+                      className="w-10 h-10 rounded-lg bg-amber-400 text-black flex items-center justify-center hover:bg-amber-300 transition-colors shadow-sm shrink-0"
                     >
-                      {card.text}
+                      <ArrowUpRight size={20} />
+                    </Link>
+                  </div>
+
+                  {/* Corner Badge */}
+                  <div className="absolute top-4 left-4 bg-black/75 backdrop-blur-md px-3 py-1 rounded-full border border-amber-400/30 text-amber-400 text-xs font-semibold flex items-center gap-1.5">
+                    <Award size={14} />
+                    <span>Certificación Premium</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------- METRICS / STATS BAR -------------------- */}
+      <section className="py-12 bg-neutral-950 border-b border-white/5 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            {STATS_DATA.map((stat, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-neutral-900/50 border border-white/5 flex flex-col justify-between hover:border-amber-400/30 transition-all group"
+              >
+                <div>
+                  <span className="text-3xl sm:text-4xl font-extrabold text-white group-hover:text-amber-400 transition-colors font-heading tracking-tight">
+                    {stat.value}
+                  </span>
+                  <h4 className="text-sm sm:text-base font-bold text-neutral-200 mt-1 font-heading">
+                    {stat.label}
+                  </h4>
+                </div>
+                <p className="text-xs text-neutral-400 mt-2 leading-relaxed">
+                  {stat.sub}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------- CATEGORIES / SHOWCASE -------------------- */}
+      <section className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 w-full">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 text-amber-400 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
+              <Car size={16} />
+              <span>Gama de Vehículos</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-bold text-white font-heading tracking-tight">
+              Encuentra la Línea Perfecta Para Ti
+            </h2>
+          </div>
+          <Link
+            to="/vehicles"
+            className="inline-flex items-center gap-2 text-amber-400 hover:text-amber-300 font-semibold text-base transition-colors group"
+          >
+            <span>Ver todo el inventario</span>
+            <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          {CATEGORIES_SHOWCASE.map((cat, idx) => (
+            <Link
+              key={idx}
+              to="/vehicles"
+              className="group relative rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 hover:border-amber-400/50 shadow-xl transition-all duration-500 hover:-translate-y-2 flex flex-col"
+            >
+              <div className="aspect-[4/3] overflow-hidden relative">
+                <img
+                  src={cat.image}
+                  alt={cat.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F0F] via-black/40 to-transparent" />
+                <span className="absolute top-3 right-3 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-amber-400 border border-amber-400/20">
+                  {cat.count}
+                </span>
+              </div>
+              <div className="p-5 flex flex-col flex-1 justify-between bg-[#0F0F0F]">
+                <div>
+                  <h3 className="text-white text-lg font-bold font-heading group-hover:text-amber-400 transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-neutral-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                    {cat.desc}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-semibold text-neutral-300 group-hover:text-amber-400 transition-colors">
+                  <span>Explorar modelos</span>
+                  <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* -------------------- BENEFITS & CERTIFICATION -------------------- */}
+      <section id="beneficios" className="py-20 sm:py-24 bg-neutral-950 border-y border-white/10 relative overflow-hidden">
+        {/* Ambient lighting */}
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[140px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 text-amber-400 text-xs font-semibold uppercase tracking-wider border border-amber-400/20">
+              <ShieldCheck size={14} />
+              Estándar de Calidad Autos Énfasis
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-bold text-white font-heading tracking-tight">
+              ¿Por Qué Comprar Con Nosotros?
+            </h2>
+            <p className="text-neutral-400 text-base sm:text-lg font-light">
+              Garantizamos una experiencia de compra transparente, segura y libre de sorpresas. Tu tranquilidad es nuestra prioridad.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {BENEFITS_LIST.map((benefit, idx) => {
+              const Icon = benefit.icon;
+              const isActive = idx === activeBenefit;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => setActiveBenefit(idx)}
+                  className={`p-6 sm:p-7 rounded-2xl bg-neutral-900/60 border transition-all duration-500 flex flex-col justify-between group shadow-lg cursor-pointer ${
+                    isActive
+                      ? "border-amber-400/60 bg-neutral-900 shadow-[0_8px_30px_rgba(245,158,11,0.15)] -translate-y-1"
+                      : "border-white/10 hover:border-amber-400/40 hover:bg-neutral-900"
+                  }`}
+                >
+                  <div>
+                    <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-5 transition-all duration-300 ${
+                      isActive
+                        ? "bg-amber-400 text-black border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                        : "bg-amber-400/10 border-amber-400/20 text-amber-400 group-hover:bg-amber-400 group-hover:text-black"
+                    }`}>
+                      <Icon size={24} />
+                    </div>
+                    <span className="text-[11px] font-bold text-amber-400/90 tracking-wider uppercase block mb-1">
+                      {benefit.tag}
+                    </span>
+                    <h3 className="text-xl font-bold text-white font-heading group-hover:text-amber-400 transition-colors">
+                      {benefit.title}
+                    </h3>
+                    <p className="text-neutral-400 text-sm mt-2.5 leading-relaxed">
+                      {benefit.desc}
                     </p>
                   </div>
-                );
-              })}
-            </div>
-            <div className="flex gap-2 mt-6">
-              {CAROUSEL_CARDS.map((card, i) => (
-                <button
-                  key={card.text}
-                  type="button"
-                  aria-label={`Ver beneficio ${i + 1} de ${CAROUSEL_CARDS.length}`}
-                  aria-current={i === activeCard}
-                  onClick={() => setActiveCard(i)}
-                  className={`h-6 flex-1 flex items-center ${focusRingDark}`}
-                >
-                  <span
-                    className={`h-0.5 w-full rounded-full transition-colors duration-500 ${
-                      i === activeCard ? "bg-black" : "bg-black/20"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-          </article>
 
-          {/* Panel 3 — social proof */}
-          <article className="animate-fade-up delay-1100 bg-black p-8 sm:p-10 lg:p-12 min-h-[280px] flex items-center gap-6 md:col-span-2 lg:col-span-1">
-            <img
-              src={PRODUCT_IMAGE}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              className="w-[120px] sm:w-[160px] lg:w-[208px] object-contain shrink-0"
-            />
+                  <div className="mt-6 pt-4 border-t border-white/5 flex items-center gap-1.5 text-xs text-neutral-400">
+                    <CheckCircle2 size={14} className="text-emerald-400" />
+                    <span>Certificado por contrato</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Guarantee Banner Card */}
+          <div className="mt-12 p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-neutral-900 via-[#141414] to-neutral-900 border border-amber-400/30 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl">
+            <div className="flex items-center gap-6">
+              <div className="w-16 h-16 rounded-2xl bg-amber-400 text-black flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+                <Award size={36} />
+              </div>
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-bold text-white font-heading">
+                  Inspección y Peritaje Certificado
+                </h3>
+                <p className="text-neutral-300 text-sm sm:text-base mt-1 max-w-xl">
+                  Cada vehículo es sometido a escaneo computarizado OBD2, prueba de compresión, verificación de carrocería y revisión de antecedentes judiciales.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/vehicles"
+              className="px-7 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-base transition-colors shrink-0 flex items-center gap-2 shadow-md"
+            >
+              <span>Ver Vehículos Disponibles</span>
+              <ArrowUpRight size={18} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------- FINAL CALL TO ACTION -------------------- */}
+      <section className="py-20 sm:py-28 relative overflow-hidden bg-gradient-to-b from-neutral-950 via-[#0D0D0D] to-[#0A0A0A]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 text-center relative z-10 space-y-8">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black mx-auto flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.4)]">
+            <Car size={32} />
+          </div>
+
+          <h2 className="text-4xl sm:text-6xl font-extrabold text-white font-heading tracking-tight">
+            El Auto de Tus Sueños a Solo Un Clic de Distancia
+          </h2>
+
+          <p className="text-neutral-300 text-base sm:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+            Revisa nuestro catálogo en línea, añade tu vehículo favorito al carrito y da el primer paso hacia una conducción sin límites.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <Link
+              to="/vehicles"
+              className="w-full sm:w-auto px-10 py-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-bold text-lg flex items-center justify-center gap-2 shadow-[0_4px_30px_rgba(245,158,11,0.4)] transition-all transform hover:-translate-y-0.5"
+            >
+              <Car size={22} />
+              <span>Explorar Todos los Vehículos</span>
+              <ArrowUpRight size={22} />
+            </Link>
+
+            <Link
+              to="/login"
+              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-lg border border-white/15 hover:border-amber-400/40 transition-colors"
+            >
+              <span>Acceder a Mi Cuenta</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------- LUXURY FOOTER -------------------- */}
+      <footer className="bg-black border-t border-white/10 pt-16 pb-12 text-sm text-neutral-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-12 pb-12 border-b border-white/10">
+            
+            {/* Brand column */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5">
+                  <div className="w-full h-full bg-black rounded-[10px] flex items-center justify-center">
+                    <Car size={18} className="text-amber-400" />
+                  </div>
+                </div>
+                <span className="text-white text-lg font-bold tracking-tight font-heading">
+                  AUTOS <span className="text-amber-400">ÉNFASIS</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                Concesionario de vehículos premium y deportivos seleccionados con los más estrictos estándares de calidad y peritaje mecánico.
+              </p>
+              <div className="flex items-center gap-3 pt-2 text-amber-400 text-xs font-semibold">
+                <Shield size={16} />
+                <span>Garantía de Satisfacción 100%</span>
+              </div>
+            </div>
+
+            {/* Links column */}
             <div>
-              <p
-                className="text-white text-3xl sm:text-4xl lg:text-[44px]"
-                style={{ ...inter, fontWeight: 500, letterSpacing: "-0.05em" }}
-              >
-                +1000
-              </p>
-              <p
-                className="text-white/70 text-sm sm:text-base lg:text-lg mt-1"
-                style={{ ...inter, lineHeight: 1.35 }}
-              >
-                Clientes que ya conducen su vehículo con nosotros
-              </p>
+              <h4 className="text-white font-bold uppercase tracking-wider text-xs mb-4 font-heading">
+                Navegación
+              </h4>
+              <ul className="space-y-2.5 text-xs sm:text-sm">
+                <li>
+                  <Link to="/" className="hover:text-amber-400 transition-colors">Inicio</Link>
+                </li>
+                <li>
+                  <Link to="/vehicles" className="hover:text-amber-400 transition-colors">Catálogo de Vehículos</Link>
+                </li>
+                <li>
+                  <a href="#beneficios" className="hover:text-amber-400 transition-colors">Beneficios &amp; Garantía</a>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-amber-400 transition-colors">Portal de Clientes</Link>
+                </li>
+              </ul>
             </div>
-          </article>
-        </section>
-      </main>
 
-      {/* Desktop floating product image */}
-      <img
-        src={PRODUCT_IMAGE}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        className="animate-scale-in delay-700 hidden lg:block absolute z-0 pointer-events-none select-none drop-shadow-2xl"
-        style={{
-          width: "clamp(600px, 62vw, 1100px)",
-          height: "auto",
-          bottom: "12%",
-          right: "clamp(-260px, -10vw, -80px)",
-        }}
-      />
+            {/* Hours & Attention */}
+            <div>
+              <h4 className="text-white font-bold uppercase tracking-wider text-xs mb-4 font-heading">
+                Horarios de Atención
+              </h4>
+              <div className="space-y-3 text-xs sm:text-sm">
+                <div className="flex items-start gap-2">
+                  <Clock size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-neutral-200 block font-medium">Lunes a Viernes</span>
+                    <span className="text-neutral-400">8:00 AM - 7:00 PM</span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Clock size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-neutral-200 block font-medium">Sábados y Domingos</span>
+                    <span className="text-neutral-400">9:00 AM - 5:00 PM</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact & Location */}
+            <div>
+              <h4 className="text-white font-bold uppercase tracking-wider text-xs mb-4 font-heading">
+                Showroom Principal
+              </h4>
+              <div className="space-y-3 text-xs sm:text-sm">
+                <div className="flex items-start gap-2">
+                  <MapPin size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                  <span>Av. Principal de Automotores #100-24, Bogotá, Colombia</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <PhoneCall size={16} className="text-amber-400 shrink-0" />
+                  <span>+57 (601) 800-AUTOS</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+            <p>© {new Date().getFullYear()} Autos Énfasis-I. Todos los derechos reservados.</p>
+            <p className="flex items-center gap-4">
+              <span>Términos y Condiciones</span>
+              <span>•</span>
+              <span>Política de Privacidad</span>
+            </p>
+          </div>
+        </div>
+      </footer>
+
     </div>
   );
 };
 
 export { Home };
+
