@@ -432,10 +432,12 @@ const Profile = () => {
                   <div className="space-y-4">
                     {orders.map((item, i) => (
                       <OrderItem
-                        key={i}
-                        item={item}
-                        onTapViewMore={() => {}}
-                      />
+                      key={i}
+                      item={item}
+                      onTapViewMore={(id) => {
+                        console.log("Ver detalle del pedido:", id);
+                      }}
+                    />
                     ))}
                   </div>
                 ) : (
