@@ -1,5 +1,14 @@
-import { DeleteData, GetData, PostData, PutData } from "../../utils";
-import { landingProducts, productDetails } from "../shpping-slice";
+import {
+  DeleteData,
+  GetData,
+  PostData,
+  PutData,
+} from "../../utils";
+
+import {
+  landingProducts,
+  productDetails,
+} from "../shpping-slice";
 
 import {
   addToWishlist,
@@ -18,7 +27,10 @@ export const onGetProducts = () => async (dispatch) => {
   try {
     const response = await GetData("/products");
 
-    console.log("Productos recibidos:", response.data);
+    console.log(
+      "Productos recibidos:",
+      response.data
+    );
 
     dispatch(landingProducts(response.data));
 
@@ -33,129 +45,244 @@ export const onGetProducts = () => async (dispatch) => {
   }
 };
 
-export const onGetProductDetails = (id) => async (dispatch) => {
-  try {
-    const response = await GetData("/products/" + id);
+export const onGetProductDetails =
+  (id) => async (dispatch) => {
+    try {
+      const response = await GetData(
+        "/products/" + id
+      );
 
-    console.log("Producto recibido:", response.data);
+      console.log(
+        "Producto recibido:",
+        response.data
+      );
 
-    dispatch(productDetails(response.data));
+      dispatch(
+        productDetails(response.data)
+      );
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al obtener el producto:",
-      err?.response?.data || err.message
-    );
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al obtener el producto:",
+        err?.response?.data || err.message
+      );
 
-    return null;
-  }
-};
-
+      return null;
+    }
+  };
 
 /* =========================================================
    WISHLIST
    ========================================================= */
 
-export const onAddToWishlist = (_id) => async (dispatch) => {
-  try {
-    const response = await PutData("/customer/wishlist", {
-      _id,
-    });
+export const onAddToWishlist =
+  (product) => async (dispatch) => {
+    try {
+      if (!product?._id) {
+        console.error(
+          "No se puede agregar a favoritos: falta _id"
+        );
 
-    dispatch(addToWishlist(response.data));
+        return null;
+      }
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al agregar a favoritos:",
-      err?.response?.data || err.message
-    );
+      const response = await PutData(
+        "/customer/wishlist",
+        product
+      );
 
-    return null;
-  }
-};
+      console.log(
+        "Favoritos actualizados:",
+        response.data
+      );
 
+      dispatch(
+        addToWishlist(response.data)
+      );
 
-export const onRemoveFromWishlist = (_id) => async (dispatch) => {
-  try {
-    const response = await DeleteData("/customer/wishlist/" + _id);
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al agregar a favoritos:",
+        err?.response?.data || err.message
+      );
 
-    dispatch(removeFromWishlist(response.data));
+      return null;
+    }
+  };
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al eliminar de favoritos:",
-      err?.response?.data || err.message
-    );
+export const onRemoveFromWishlist =
+  (_id) => async (dispatch) => {
+    try {
+      const response = await DeleteData(
+        "/customer/wishlist/" + _id
+      );
 
-    return null;
-  }
-};
+      console.log(
+        "Favoritos después de eliminar:",
+        response.data
+      );
 
+      dispatch(
+        removeFromWishlist(response.data)
+      );
+
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al eliminar de favoritos:",
+        err?.response?.data || err.message
+      );
+
+      return null;
+    }
+  };
 
 /* =========================================================
    CART
    ========================================================= */
 
-export const onAddToCart = ({ _id, qty }) => async (dispatch) => {
-  try {
-    const response = await PutData("/customer/cart", {
-      _id,
-      qty,
-    });
+export const onAddToCart =
+  (product, qty) =>
+  async (dispatch) => {
+    try {
+      if (!product?._id) {
+        console.error(
+          "No se puede agregar al carrito: falta _id"
+        );
 
-    console.log("Carrito actualizado:", response.data);
+        return null;
+      }
 
-    dispatch(addToCart(response.data));
+      const quantity = Number(qty);
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al agregar al carrito:",
-      err?.response?.data || err.message
-    );
+      if (
+        !Number.isInteger(quantity) ||
+        quantity < 1
+      ) {
+        console.error(
+          "Cantidad inválida:",
+          qty
+        );
 
-    return null;
-  }
-};
+        return null;
+      }
 
+      /*
+       * Customers espera:
+       *
+       * {
+       *   _id,
+       *   name,
+       *   desc,
+       *   type,
+       *   banner,
+       *   price,
+       *   available,
+       *   qty
+       * }
+       */
 
-export const onRemoveFromCart = (_id) => async (dispatch) => {
-  try {
-    const response = await DeleteData("/customer/cart/" + _id);
+      const payload = {
+        _id: product._id,
+        name: product.name,
+        desc: product.desc,
+        type: product.type,
+        banner: product.banner,
+        price: product.price,
+        available: product.available,
+        qty: quantity,
+      };
 
-    dispatch(removeFromCart(response.data));
+      console.log(
+        "Enviando producto al carrito:",
+        payload
+      );
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al eliminar del carrito:",
-      err?.response?.data || err.message
-    );
+      const response = await PutData(
+        "/customer/cart",
+        payload
+      );
 
-    return null;
-  }
-};
+      console.log(
+        "Carrito actualizado:",
+        response.data
+      );
 
+      dispatch(
+        addToCart(response.data)
+      );
+
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al agregar al carrito:",
+        err?.response?.data || err.message
+      );
+
+      return null;
+    }
+  };
+
+export const onRemoveFromCart =
+  (_id) => async (dispatch) => {
+    try {
+      const response = await DeleteData(
+        "/customer/cart/" + _id
+      );
+
+      console.log(
+        "Carrito después de eliminar:",
+        response.data
+      );
+
+      dispatch(
+        removeFromCart(response.data)
+      );
+
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al eliminar del carrito:",
+        err?.response?.data || err.message
+      );
+
+      return null;
+    }
+  };
 
 /* =========================================================
    ADDRESS
    ========================================================= */
 
 export const onCreateAddress =
-  ({ street, postalCode, city, country }) =>
+  ({
+    street,
+    postalCode,
+    city,
+    country,
+  }) =>
   async (dispatch) => {
     try {
-      const response = await PostData("/customer/address", {
-        street,
-        postalCode,
-        city,
-        country,
-      });
+      const response = await PostData(
+        "/customer/address",
+        {
+          street,
+          postalCode,
+          city,
+          country,
+        }
+      );
 
-      dispatch(addNewAddress(response.data));
+      console.log(
+        "Dirección creada:",
+        response.data
+      );
+
+      dispatch(
+        addNewAddress(response.data)
+      );
 
       return response.data;
     } catch (err) {
@@ -168,28 +295,37 @@ export const onCreateAddress =
     }
   };
 
-
 /* =========================================================
    ORDER
    ========================================================= */
 
-export const onPlaceOrder = ({ txnId }) => async (dispatch) => {
-  try {
-    const response = await PostData("/shopping/order", {
-      txnId,
-    });
+export const onPlaceOrder =
+  ({ txnId }) =>
+  async (dispatch) => {
+    try {
+      const response = await PostData(
+        "/shopping/order",
+        {
+          txnId,
+        }
+      );
 
-    console.log("Pedido creado:", response.data);
+      console.log(
+        "Pedido creado:",
+        response.data
+      );
 
-    dispatch(placeOrder(response.data));
+      dispatch(
+        placeOrder(response.data)
+      );
 
-    return response.data;
-  } catch (err) {
-    console.error(
-      "Error al realizar el pedido:",
-      err?.response?.data || err.message
-    );
+      return response.data;
+    } catch (err) {
+      console.error(
+        "Error al realizar el pedido:",
+        err?.response?.data || err.message
+      );
 
-    return null;
-  }
-};
+      return null;
+    }
+  };
