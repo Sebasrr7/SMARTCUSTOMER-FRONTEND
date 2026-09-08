@@ -155,7 +155,8 @@ export const onAddToCart =
         return null;
       }
 
-      const quantity = Number(qty);
+      const finalQty = qty !== undefined ? qty : product?.qty;
+      const quantity = Number(finalQty);
 
       if (
         !Number.isInteger(quantity) ||
@@ -163,7 +164,7 @@ export const onAddToCart =
       ) {
         console.error(
           "Cantidad inválida:",
-          qty
+          finalQty
         );
 
         return null;
